@@ -93,8 +93,11 @@ export class NumericNormalizerProcessor implements IAmountProcessor<RawExtractio
                 // Remove currency symbols and clean the token
                 const cleanedToken = this.cleanToken(token);
                 
+                // Fix OCR digit errors before parsing
+                const correctedToken = this.fixOcrDigitErrors(cleanedToken);
+                
                 // Convert to number
-                const number = this.parseNumber(cleanedToken);
+                const number = this.parseNumber(correctedToken);
                 
                 if (!isNaN(number) && number > 0) {
                     normalizedAmounts.push(number);
@@ -106,6 +109,54 @@ export class NumericNormalizerProcessor implements IAmountProcessor<RawExtractio
         }
 
         return normalizedAmounts;
+    }
+
+    /**
+     * Fixes common OCR digit errors by replacing commonly confused characters.
+     * @param token The token to correct.
+     * @returns Token with OCR errors corrected.
+     */
+    private fixOcrDigitErrors(token: string): string {
+        // Common OCR digit substitutions
+        const ocrCorrections: { [key: string]: string } = {
+            // Digit 0 confusions
+            'O': '0',  // Letter O -> Digit 0
+            'o': '0',  // Lowercase o -> Digit 0
+            'Q': '0',  // Letter Q -> Digit 0 (in some fonts)
+            
+            // Digit 1 confusions
+            'l': '1',  // Lowercase l -> Digit 1
+            'I': '1',  // Letter I -> Digit 1
+            '|': '1',  // Pipe symbol -> Digit 1
+            
+            // Digit 2 confusions
+            'Z': '2',  // Letter Z -> Digit 2 (in some fonts)
+            
+            // Digit 5 confusions
+            'S': '5',  // Letter S -> Digit 5
+            
+            // Digit 6 confusions
+            'G': '6',  // Letter G -> Digit 6
+            
+            // Digit 8 confusions
+            'B': '8',  // Letter B -> Digit 8
+            
+            // Digit 9 confusions
+            'g': '9',  // Lowercase g -> Digit 9
+            'q': '9',  // Lowercase q -> Digit 9
+        };
+
+        let correctedToken = token;
+        
+        // Apply corrections character by character
+        for (let i = 0; i < correctedToken.length; i++) {
+            const char = correctedToken[i];
+            if (char && ocrCorrections[char]) {
+                correctedToken = correctedToken.substring(0, i) + ocrCorrections[char] + correctedToken.substring(i + 1);
+            }
+        }
+        
+        return correctedToken;
     }
 
     /**
@@ -174,7 +225,44 @@ export class NumericNormalizerProcessor implements IAmountProcessor<RawExtractio
         const successRate = normalizedAmounts.length / rawTokens.length;
         confidence += successRate * 0.2;
 
+        // Calculate OCR correction rate to adjust confidence
+        const correctionRate = this.calculateOcrCorrectionRate(rawTokens);
+        
+        // If many OCR corrections were made, slightly reduce confidence
+        // but not too much since corrections improve accuracy
+        if (correctionRate > 0.3) {
+            confidence *= 0.95; // Small reduction for high correction rate
+        } else if (correctionRate > 0.1) {
+            confidence *= 0.98; // Very small reduction for moderate correction rate
+        }
+
         return Math.min(confidence, 1.0);
+    }
+
+    /**
+     * Calculates the rate of OCR corrections made during normalization.
+     * @param rawTokens Original raw tokens.
+     * @returns Rate of tokens that required OCR corrections (0.0 to 1.0).
+     */
+    private calculateOcrCorrectionRate(rawTokens: string[]): number {
+        let totalCorrections = 0;
+        let totalCharacters = 0;
+
+        for (const token of rawTokens) {
+            const cleanedToken = this.cleanToken(token);
+            const correctedToken = this.fixOcrDigitErrors(cleanedToken);
+            
+            totalCharacters += cleanedToken.length;
+            
+            // Count characters that were corrected
+            for (let i = 0; i < cleanedToken.length; i++) {
+                if (cleanedToken[i] !== correctedToken[i]) {
+                    totalCorrections++;
+                }
+            }
+        }
+
+        return totalCharacters > 0 ? totalCorrections / totalCharacters : 0;
     }
 
     /**

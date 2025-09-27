@@ -1,13 +1,23 @@
 import { IAmountProcessor } from '../interfaces/IAmountProcessor';
 import { ClassificationResult } from '../models/ClassificationResult';
-import { FinalAmountResult } from '../models/FinalAmountResult';
+import { FinalResult } from '../models/FinalResult';
 import { GuardrailResult } from '../models/GuardrailResult';
 
 /**
  * Processor responsible for Step 4: Final output formatting.
  * Creates the final structured JSON output with labeled amounts and provenance.
+ * Expected Output (JSON):
+ * {
+ *   "currency": "INR",
+ *   "amounts": [
+ *     {"type":"total_bill","value":1200,"source":"text: 'Total: INR 1200'"},
+ *     {"type":"paid","value":1000,"source":"text: 'Paid: 1000'"},
+ *     {"type":"due","value":200,"source":"text: 'Due: 200'"}
+ *   ],
+ *   "status":"ok"
+ * }
  */
-export class FinalOutputFormatter implements IAmountProcessor<ClassificationResult, FinalAmountResult> {
+export class FinalOutputFormatter implements IAmountProcessor<ClassificationResult, FinalResult> {
     private nextProcessor?: IAmountProcessor<any, any>;
 
     /**
@@ -15,15 +25,16 @@ export class FinalOutputFormatter implements IAmountProcessor<ClassificationResu
      * @param input The classification result to process.
      * @returns A Promise resolving to FinalAmountResult or GuardrailResult.
      */
-    async process(input: ClassificationResult): Promise<FinalAmountResult | GuardrailResult> {
+    async process(input: ClassificationResult): Promise<FinalResult | GuardrailResult> {
         try {
             // If input status is not ok, pass it through
             if (input.status !== 'ok') {
-                const result: FinalAmountResult = {
-                    currency: input.currencyHint,
+                const result: FinalResult = {
+                    currency: input.currencyHint || 'USD',
                     amounts: [],
                     status: input.status,
-                    reason: input.reason
+                    overallConfidence: 0,
+                    ...(input.reason && { reason: input.reason })
                 };
 
                 if (this.nextProcessor) {
@@ -38,11 +49,10 @@ export class FinalOutputFormatter implements IAmountProcessor<ClassificationResu
             // Calculate overall confidence
             const overallConfidence = this.calculateOverallConfidence(input);
 
-            const result: FinalAmountResult = {
-                currency: input.currencyHint,
+            const result: FinalResult = {
+                currency: input.currencyHint || 'USD',
                 amounts: labeledAmounts,
                 status: input.status,
-                reason: input.reason,
                 overallConfidence
             };
 
@@ -128,7 +138,7 @@ export class FinalOutputFormatter implements IAmountProcessor<ClassificationResu
     private calculateOverallConfidence(input: ClassificationResult): number {
         // Simple average of classification confidence
         // In a more sophisticated implementation, this could weight different steps differently
-        return input.classificationConfidence;
+        return input.confidence;
     }
 
     /**

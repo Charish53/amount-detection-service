@@ -1,5 +1,5 @@
 import { IDocument } from '../interfaces/IDocument';
-import { FinalAmountResult } from '../models/FinalAmountResult';
+import { FinalResult } from '../models/FinalResult';
 import { GuardrailResult } from '../models/GuardrailResult';
 import { AmountDetectionPipelineBuilder } from '../builders/AmountDetectionPipelineBuilder';
 
@@ -20,7 +20,7 @@ export class AmountDetectionService {
      * @param document The input document (text or image) to process.
      * @returns A Promise resolving to the final amount detection result or guardrail result.
      */
-    async detectAmounts(document: IDocument): Promise<FinalAmountResult | GuardrailResult> {
+    async detectAmounts(document: IDocument): Promise<FinalResult | GuardrailResult> {
         try {
             // Build the processing pipeline
             const pipeline = this.pipelineBuilder.buildPipeline();
@@ -34,7 +34,7 @@ export class AmountDetectionService {
             }
             
             // Return the final result
-            return result as FinalAmountResult;
+            return result as FinalResult;
         } catch (error) {
             // Handle unexpected errors
             return {
@@ -58,8 +58,8 @@ export class AmountDetectionService {
      * @param documents Array of documents to process.
      * @returns A Promise resolving to an array of results.
      */
-    async detectAmountsBatch(documents: IDocument[]): Promise<(FinalAmountResult | GuardrailResult)[]> {
-        const results: (FinalAmountResult | GuardrailResult)[] = [];
+    async detectAmountsBatch(documents: IDocument[]): Promise<(FinalResult | GuardrailResult)[]> {
+        const results: (FinalResult | GuardrailResult)[] = [];
         
         for (const document of documents) {
             try {

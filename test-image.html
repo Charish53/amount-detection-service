@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Image for OCR</title>
+</head>
+<body>
+    <h1>Medical Bill Test Image</h1>
+    <div style="border: 2px solid #000; padding: 20px; width: 400px; font-family: monospace; background: white;">
+        <h2>Dr. Smith's Medical Clinic</h2>
+        <p>Patient: John Doe</p>
+        <p>Date: 2024-01-15</p>
+        <hr>
+        <p>Services:</p>
+        <p>- Consultation: $150.00</p>
+        <p>- Lab Tests: $200.00</p>
+        <p>- Medication: $75.00</p>
+        <hr>
+        <p><strong>Total Amount: $425.00</strong></p>
+        <p>Paid: $200.00</p>
+        <p><strong>Due: $225.00</strong></p>
+    </div>
+    
+    <h2>Instructions:</h2>
+    <ol>
+        <li>Take a screenshot of the medical bill above</li>
+        <li>Save it as a JPEG or PNG file</li>
+        <li>Upload it to the demo at http://localhost:3000</li>
+        <li>Or test with cURL: <code>curl -X POST http://localhost:3000/api/process/image -F "image=@your-screenshot.jpg"</code></li>
+    </ol>
+</body>
+</html>

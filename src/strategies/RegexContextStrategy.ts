@@ -88,7 +88,7 @@ export class RegexContextStrategy implements IContextStrategy {
 
             return {
                 amounts: classifiedAmounts,
-                classificationConfidence: confidence,
+                confidence: confidence,
                 rawText,
                 rawTokens,
                 currencyHint: currencyHint || 'INR',
@@ -98,7 +98,7 @@ export class RegexContextStrategy implements IContextStrategy {
         } catch (error) {
             return {
                 amounts: [],
-                classificationConfidence: 0,
+                confidence: 0,
                 rawText,
                 rawTokens,
                 currencyHint: currencyHint || 'INR',

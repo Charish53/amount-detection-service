@@ -1,0 +1,25 @@
+{
+  "id": "amount-detection-env",
+  "name": "Amount Detection Service Environment",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "description": "Local development URL",
+      "enabled": true
+    },
+    {
+      "key": "ngrokUrl",
+      "value": "https://your-ngrok-url.ngrok.io",
+      "description": "Public ngrok URL for demo",
+      "enabled": false
+    },
+    {
+      "key": "timestamp",
+      "value": "{{$timestamp}}",
+      "description": "Auto-generated timestamp",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

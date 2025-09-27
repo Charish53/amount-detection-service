@@ -27,7 +27,7 @@ export class ContextClassifierProcessor implements IAmountProcessor<Normalizatio
             if (input.status !== 'ok') {
                 const result: ClassificationResult = {
                     amounts: [],
-                    classificationConfidence: 0,
+                    confidence: 0,
                     rawText: input.rawText,
                     rawTokens: input.rawTokens,
                     currencyHint: input.currencyHint,
@@ -57,10 +57,10 @@ export class ContextClassifierProcessor implements IAmountProcessor<Normalizatio
             };
 
             // Check if guardrail should be triggered
-            if (this.shouldTriggerGuardrail(result.classificationConfidence, result.status)) {
+            if (this.shouldTriggerGuardrail(result.confidence, result.status)) {
                 return {
                     status: 'no_amounts_found',
-                    reason: `Low confidence classification: ${result.classificationConfidence.toFixed(2)}`
+                    reason: `Low confidence classification: ${result.confidence.toFixed(2)}`
                 };
             }
 

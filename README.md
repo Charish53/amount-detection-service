@@ -1,288 +1,338 @@
-# AI-Powered Amount Detection in Medical Documents
+# 🤖 AI-Powered Amount Detection Service
 
-A production-ready backend service demonstrating SOLID principles, design patterns, and robust architecture for extracting and classifying monetary amounts from medical documents.
+A production-ready backend service that extracts and classifies monetary amounts from medical documents using OCR and AI. Features OCR error correction, LLM-powered context classification, and comprehensive API endpoints.
 
-## 🏗️ Architecture Overview
+## 🚀 Quick Start
 
-This project implements a sophisticated amount detection pipeline using:
+### Prerequisites
+- Node.js (v16 or higher)
+- npm or yarn
+- OpenAI API key (optional, for enhanced features)
 
-- **Chain of Responsibility Pattern**: Each processing step is a distinct handler
-- **Strategy Pattern**: Pluggable context classification strategies
-- **Builder Pattern**: Flexible pipeline construction
-- **Dependency Injection**: Loose coupling and testability
-- **SOLID Principles**: Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion
+### Installation
+```bash
+# Clone the repository
+git clone https://github.com/Charish53/amount-detection-service.git
+cd amount-detection-service
+
+# Install dependencies
+npm install
+
+# Set up environment variables
+cp .env.example .env
+# Edit .env with your OpenAI API key (optional)
+```
+
+### Running the Service
+```bash
+# Start the service
+npm run demo
+
+# Service will be available at:
+# - Web Demo: http://localhost:3000
+# - Health Check: http://localhost:3000/health
+# - API Status: http://localhost:3000/api/status
+```
+
+## 📡 API Endpoints
+
+### Complete Pipeline APIs
+- **Process Text**: `POST /api/process/text`
+- **Process Image**: `POST /api/process/image`
+- **Process Batch**: `POST /api/process/batch`
+
+### Service Status
+- **Health Check**: `GET /health`
+- **Service Status**: `GET /api/status`
+
+## 🧪 API Testing with Postman
+
+### Import Collection
+1. Download `postman-collection.json` from the repository
+2. Open Postman → Import → Upload Files
+3. Select the JSON file
+4. All API endpoints will be imported automatically
+
+### Test Complete Pipeline
+```bash
+curl -X POST http://localhost:3000/api/process/text \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Medical Bill\nTotal Amount: INR 1,250.00\nPaid: INR 500.00\nDue: INR 750.00"}'
+```
+
+### Test OCR Error Correction
+```bash
+curl -X POST http://localhost:3000/api/process/text \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Medical Bill\nTotal Amount: INR 1,2OO\nPaid: INR 1,OOO\nDue: INR 2OO"}'
+```
+
+## 🔧 Configuration
+
+### Environment Variables
+```bash
+# OpenAI Configuration (optional)
+OPENAI_API_KEY=your_api_key_here
+OPENAI_MODEL=gpt-3.5-turbo
+
+# Tesseract Configuration
+TESSERACT_LANG=eng
+TESSERACT_PSM=6
+
+# Application Settings
+PORT=3000
+MIN_CONFIDENCE_THRESHOLD=0.2
+MAX_FILE_SIZE=10485760
+```
+
+### API Key Setup
+1. Visit [OpenAI API Keys](https://platform.openai.com/api-keys)
+2. Create a new secret key
+3. Add to `.env` file: `OPENAI_API_KEY=sk-your-key-here`
+
+## 🏗️ Architecture
+
+### Processing Pipeline
+1. **OCR Text Extraction**: Extract raw text from documents
+2. **Numeric Normalization**: Fix OCR errors (O→0, l→1, S→5, etc.)
+3. **Context Classification**: Classify amounts by context using AI
+4. **Final Output Formatting**: Create structured JSON output
+
+### Key Features
+- **OCR Error Correction**: Automatically fixes common OCR mistakes
+- **AI-Powered Classification**: Uses OpenAI to understand context
+- **Multiple Document Types**: Medical bills, prescriptions, insurance claims
+- **Confidence Scoring**: Quality assessment at each step
+- **Robust Error Handling**: Graceful fallback mechanisms
+
+## 📊 Expected API Response
+
+### Successful Processing
+```json
+{
+  "success": true,
+  "result": {
+    "currency": "INR",
+    "amounts": [
+      {
+        "type": "total_bill",
+        "value": 1250,
+        "source": "text: 'Total Amount: INR 1,250.00'"
+      },
+      {
+        "type": "paid",
+        "value": 500,
+        "source": "text: 'Paid: INR 500.00'"
+      },
+      {
+        "type": "due",
+        "value": 750,
+        "source": "text: 'Due: INR 750.00'"
+      }
+    ],
+    "status": "ok",
+    "overallConfidence": 0.85
+  },
+  "processedAt": "2024-01-15T10:30:00.000Z"
+}
+```
+
+## 🧪 Test Cases
+
+### Medical Bill Example
+```json
+{
+  "content": "Medical Bill - Dr. Smith Clinic\nPatient: John Doe\nDate: 2024-01-15\n\nServices:\n- Consultation: INR 500.00\n- Lab Tests: INR 750.00\n- Medication: INR 200.00\n\nSubtotal: INR 1,450.00\nInsurance Coverage: INR 300.00\nTotal Amount: INR 1,150.00\nPaid: INR 500.00\nDue: INR 650.00"
+}
+```
+
+### Prescription Example
+```json
+{
+  "content": "Prescription\nPatient: Jane Smith\nDoctor: Dr. Johnson\n\nMedications:\n- Medicine A: ₹800.00\n- Medicine B: ₹600.00\n- Medicine C: ₹450.00\n\nTotal Cost: ₹1,850.00\nInsurance: ₹500.00\nCopay: ₹1,350.00"
+}
+```
+
+### Insurance Claim Example
+```json
+{
+  "content": "Insurance Claim Form\nClaim Number: CLM-2024-001\nPatient: Robert Wilson\nProvider: City Hospital\n\nBilled Amount: $2,500.00\nAllowed Amount: $2,000.00\nDeductible: $200.00\nCoinsurance: $360.00\nPatient Responsibility: $560.00\nInsurance Payment: $1,440.00"
+}
+```
+
+## 🔄 OCR Error Correction
+
+The service automatically fixes common OCR errors:
+
+| OCR Error | Corrected | Example |
+|-----------|-----------|---------|
+| O → 0 | Letter O to digit 0 | "1,2OO" → 1200 |
+| l → 1 | Lowercase l to digit 1 | "1,2l0" → 1210 |
+| S → 5 | Letter S to digit 5 | "1,2S0" → 1250 |
+| G → 6 | Letter G to digit 6 | "1,2G0" → 1260 |
+| B → 8 | Letter B to digit 8 | "1,2B0" → 1280 |
+| g → 9 | Lowercase g to digit 9 | "1,2g0" → 1290 |
+
+## 🎯 Context Classification
+
+The AI classifies amounts by context:
+
+- **total_bill**: Total amount owed or billed
+- **paid**: Amount already paid
+- **due**: Amount still owed/outstanding
+- **discount**: Discount amount
+- **tax**: Tax amount (VAT, GST, etc.)
+- **subtotal**: Subtotal before taxes/discounts
+- **insurance**: Insurance coverage amount
+- **copay**: Copayment amount
+- **deductible**: Deductible amount
+- **other**: Any other monetary amount
+
+## 🚀 Deployment
+
+### Local Development
+```bash
+npm run demo
+```
+
+### Production Build
+```bash
+npm run build
+npm start
+```
+
+### Docker Deployment
+```bash
+# Build Docker image
+docker build -t amount-detection-service .
+
+# Run container
+docker run -p 3000:3000 amount-detection-service
+```
+
+## 🧪 Testing
+
+### Run Tests
+```bash
+npm test
+```
+
+### Test Scripts
+```bash
+# Run demo script
+./demo-script.sh
+
+# Test step-by-step APIs
+./test-step-apis.sh
+
+# Test image processing
+./test-image-processing.sh
+```
 
 ## 📁 Project Structure
 
 ```
 amount-detection-service/
-├── src/
-│   ├── interfaces/           # Core contracts and abstractions
-│   │   ├── IAmountProcessor.ts
-│   │   ├── IOcrEngine.ts
-│   │   ├── IGuardrail.ts
-│   │   ├── IContextStrategy.ts
-│   │   └── IDocument.ts
-│   ├── models/              # Data models and DTOs
-│   │   ├── RawExtractionResult.ts
-│   │   ├── NormalizationResult.ts
-│   │   ├── ClassificationResult.ts
-│   │   ├── FinalAmountResult.ts
-│   │   └── GuardrailResult.ts
-│   ├── services/            # Core business logic
-│   │   ├── OcrService.ts
-│   │   └── AmountDetectionService.ts
-│   ├── processors/          # Pipeline processors
-│   │   ├── OcrTextExtractionProcessor.ts
-│   │   ├── NumericNormalizerProcessor.ts
-│   │   ├── ContextClassifierProcessor.ts
-│   │   ├── FinalOutputFormatter.ts
-│   │   └── GuardrailProcessor.ts
-│   ├── strategies/          # Strategy implementations
-│   │   ├── RegexContextStrategy.ts
-│   │   └── SimpleGuardrail.ts
-│   ├── builders/            # Builder pattern implementations
-│   │   └── AmountDetectionPipelineBuilder.ts
-│   ├── utils/               # Utility functions
-│   │   └── logger.ts
-│   └── app.ts              # Application entry point
-├── tests/                   # Test suite
-├── package.json
-├── tsconfig.json
-└── README.md
+├── src/                    # Source code
+│   ├── interfaces/         # Core contracts
+│   ├── models/             # Data models
+│   ├── services/           # Business logic
+│   ├── processors/         # Pipeline processors
+│   ├── strategies/         # Classification strategies
+│   └── builders/           # Pipeline builders
+├── samples/                # API examples
+├── test-data/              # Sample documents
+├── tests/                  # Test files
+├── postman-collection.json # Postman collection
+└── README.md               # This file
 ```
 
-## 🚀 Getting Started
+## 🤖 AI Integration
 
-### Prerequisites
+### LLM Prompts Used
 
-- Node.js (v16 or higher)
-- npm or yarn
+#### Text Enhancement
+```
+Please clean and correct the following OCR text, fixing common OCR errors while preserving all monetary amounts and their context. Only return the corrected text, no explanations:
+```
 
-### Installation
+#### Context Classification
+```
+You are an expert at analyzing medical and financial documents. Analyze the following text and classify each monetary amount by its context.
 
-1. Clone the repository:
+Context types to use:
+- total_bill: Total amount owed or billed
+- paid: Amount already paid
+- due: Amount still owed/outstanding
+- discount: Discount amount
+- tax: Tax amount (VAT, GST, etc.)
+- subtotal: Subtotal before taxes/discounts
+- insurance: Insurance coverage amount
+- copay: Copayment amount
+- deductible: Deductible amount
+- other: Any other monetary amount
+```
+
+#### Amount Validation
+```
+Validate if these monetary amounts make sense in the context of this document. Return a JSON object with "valid" (boolean) and "reason" (string) fields.
+```
+
+## 🛠️ Development
+
+### Available Commands
 ```bash
-git clone <repository-url>
-cd amount-detection-service
+npm run demo     # Start interactive demo
+npm run dev      # Development mode
+npm run build    # Build project
+npm test         # Run all tests
+npm run lint     # Check code quality
 ```
 
-2. Install dependencies:
-```bash
-npm install
-```
+### Adding New Features
+1. Follow SOLID principles
+2. Use Chain of Responsibility pattern
+3. Implement proper error handling
+4. Add comprehensive tests
+5. Update documentation
 
-3. Build the project:
-```bash
-npm run build
-```
+## 📈 Performance
 
-### Running the Application
+- **OCR Processing**: ~2-5 seconds per image
+- **LLM Enhancement**: ~1-3 seconds per document
+- **Total Pipeline**: ~3-8 seconds per document
+- **Confidence Scoring**: Real-time quality assessment
+- **Error Handling**: Graceful fallback mechanisms
 
-#### Development Mode
-```bash
-npm run dev
-```
+## 🔒 Security
 
-#### Production Mode
-```bash
-npm start
-```
-
-### Running Tests
-
-```bash
-# Run all tests
-npm test
-
-# Run tests in watch mode
-npm run test:watch
-
-# Run tests with coverage
-npm run test:coverage
-```
-
-## 🔄 Processing Pipeline
-
-The service implements a 4-step processing pipeline:
-
-### Step 1: OCR Text Extraction
-- Extracts raw text from documents (text or images)
-- Identifies potential numeric tokens
-- Extracts currency hints
-- Calculates extraction confidence
-
-### Step 2: Numeric Normalization
-- Converts raw tokens to normalized numbers
-- Handles various currency formats
-- Removes formatting artifacts
-- Calculates normalization confidence
-
-### Step 3: Context Classification
-- Uses regex patterns to classify amounts by context
-- Identifies types: `total_bill`, `paid`, `due`, `discount`, `tax`, `subtotal`
-- Applies heuristics for unclassified amounts
-- Calculates classification confidence
-
-### Step 4: Final Output Formatting
-- Creates structured JSON output
-- Adds provenance information
-- Calculates overall confidence
-- Formats final result
-
-## 🛡️ Guardrail System
-
-The service includes a robust guardrail system that:
-
-- Monitors confidence levels at each step
-- Triggers early exit for low-quality documents
-- Prevents processing of invalid data
-- Provides detailed failure reasons
-
-## 📊 Example Usage
-
-```typescript
-import { AmountDetectionService } from './services/AmountDetectionService';
-import { AmountDetectionPipelineBuilder } from './builders/AmountDetectionPipelineBuilder';
-import { OcrService } from './services/OcrService';
-import { RegexContextStrategy } from './strategies/RegexContextStrategy';
-import { SimpleGuardrail } from './strategies/SimpleGuardrail';
-
-// Initialize dependencies
-const ocrEngine = new OcrService();
-const contextStrategy = new RegexContextStrategy();
-const guardrail = new SimpleGuardrail(0.2);
-
-// Build pipeline
-const pipelineBuilder = new AmountDetectionPipelineBuilder(
-    ocrEngine,
-    contextStrategy,
-    guardrail
-);
-
-// Create service
-const service = new AmountDetectionService(pipelineBuilder);
-
-// Process document
-const document = {
-    content: "Medical Bill\nTotal Amount: INR 1,250.00\nPaid: INR 500.00\nDue: INR 750.00",
-    type: 'text' as const
-};
-
-const result = await service.detectAmounts(document);
-console.log(JSON.stringify(result, null, 2));
-```
-
-## 📋 Example Output
-
-### Successful Processing
-```json
-{
-  "currency": "INR",
-  "amounts": [
-    {
-      "type": "total_bill",
-      "value": 1250,
-      "source": "text: 'Total Amount: INR 1,250.00'"
-    },
-    {
-      "type": "paid",
-      "value": 500,
-      "source": "text: 'Paid: INR 500.00'"
-    },
-    {
-      "type": "due",
-      "value": 750,
-      "source": "text: 'Due: INR 750.00'"
-    }
-  ],
-  "status": "ok",
-  "overallConfidence": 0.85
-}
-```
-
-### Guardrail Triggered
-```json
-{
-  "status": "no_amounts_found",
-  "reason": "Guardrail triggered: confidence=0.15, status=document_too_noisy"
-}
-```
-
-## 🧪 Testing
-
-The project includes comprehensive tests covering:
-
-- Unit tests for all processors
-- Integration tests for the complete pipeline
-- Mock implementations for external dependencies
-- Edge case handling
-- Error scenarios
-
-Run tests with:
-```bash
-npm test
-```
-
-## 🔧 Configuration
-
-The service can be configured through environment variables:
-
-- `LOG_LEVEL`: Logging level (debug, info, warn, error)
-- `MIN_CONFIDENCE_THRESHOLD`: Minimum confidence for processing
-- `OCR_SERVICE_TIMEOUT`: OCR service timeout in milliseconds
-- `MAX_RETRIES`: Maximum retry attempts
-
-## 🎯 Design Patterns Demonstrated
-
-1. **Chain of Responsibility**: Processing pipeline
-2. **Strategy Pattern**: Context classification strategies
-3. **Builder Pattern**: Pipeline construction
-4. **Dependency Injection**: Service composition
-5. **Factory Pattern**: Processor creation
-6. **Observer Pattern**: Logging and monitoring
-
-## 🏛️ SOLID Principles Applied
-
-1. **Single Responsibility**: Each class has one reason to change
-2. **Open/Closed**: Open for extension, closed for modification
-3. **Liskov Substitution**: Derived classes are substitutable for base classes
-4. **Interface Segregation**: Clients depend only on interfaces they use
-5. **Dependency Inversion**: Depend on abstractions, not concretions
-
-## 🚀 Production Considerations
-
-This implementation demonstrates production-ready features:
-
-- Comprehensive error handling
-- Logging and monitoring
-- Configurable thresholds
-- Batch processing support
-- Memory-efficient processing
-- Type safety with TypeScript
-- Extensive test coverage
-
-## 📈 Future Enhancements
-
-- Machine learning-based context classification
-- Support for additional document formats
-- Real-time processing capabilities
-- Advanced OCR integration
-- Performance optimization
-- Distributed processing support
-
-## 📄 License
-
-MIT License - see LICENSE file for details.
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests
-5. Submit a pull request
+- Environment variables for sensitive data
+- Input validation and sanitization
+- File size limits for uploads
+- CORS configuration
+- Helmet.js security headers
 
 ## 📞 Support
 
-For questions or issues, please open an issue in the repository.
+For issues and questions:
+1. Check the documentation above
+2. Review the test cases
+3. Use the Postman collection for API testing
+4. Check the service logs for debugging
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+---
+
+## 🎉 Ready to Use!
+
+Your AI-powered amount detection service is ready for:
+- **Production deployment**
+- **API integration**
+- **Medical document processing**
+- **OCR error correction**
+- **Context-aware classification**
+
+Start the service and begin processing documents! 🚀

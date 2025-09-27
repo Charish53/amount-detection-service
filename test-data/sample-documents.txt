@@ -1,0 +1,124 @@
+# Sample Test Data for AI Amount Detection Service
+
+## Text Documents
+
+### Sample 1: Medical Bill
+```
+Medical Bill - Dr. Smith's Clinic
+Patient: John Doe
+Date: 2024-01-15
+
+Services:
+- Consultation: INR 500.00
+- Lab Tests: INR 750.00
+- Medication: INR 200.00
+
+Subtotal: INR 1,450.00
+Insurance Coverage: INR 300.00
+Total Amount: INR 1,150.00
+Paid: INR 500.00
+Due: INR 650.00
+```
+
+### Sample 2: Prescription
+```
+Prescription
+Patient: Jane Smith
+Doctor: Dr. Johnson
+Date: 2024-01-16
+
+Medications:
+- Medicine A: ₹800.00
+- Medicine B: ₹600.00
+- Medicine C: ₹450.00
+
+Total Cost: ₹1,850.00
+Insurance: ₹500.00
+Copay: ₹1,350.00
+```
+
+### Sample 3: Insurance Claim
+```
+Insurance Claim Form
+Claim Number: CLM-2024-001
+Patient: Robert Wilson
+Provider: City Hospital
+
+Billed Amount: $2,500.00
+Allowed Amount: $2,000.00
+Deductible: $200.00
+Coinsurance: $360.00
+Patient Responsibility: $560.00
+Insurance Payment: $1,440.00
+```
+
+### Sample 4: Invoice
+```
+Invoice #INV-2024-789
+Date: 2024-01-17
+Client: ABC Medical Center
+
+Services:
+- Software License: $1,200.00
+- Implementation: $800.00
+- Training: $400.00
+
+Subtotal: $2,400.00
+Tax (8%): $192.00
+Total Amount: $2,592.00
+Paid: $1,000.00
+Balance Due: $1,592.00
+```
+
+### Sample 5: Receipt
+```
+Receipt
+Store: Medical Supply Co.
+Date: 2024-01-18
+
+Items:
+- Bandages: $25.50
+- Syringes: $45.00
+- Gloves: $18.75
+
+Subtotal: $89.25
+Tax: $7.14
+Total: $96.39
+Payment: Cash $100.00
+Change: $3.61
+```
+
+## Test Cases for Different Scenarios
+
+### Error Cases
+```
+# Empty document
+""
+
+# No amounts
+"This is a document with no monetary amounts"
+
+# Invalid format
+"Total: abc123"
+```
+
+### Edge Cases
+```
+# Multiple currencies
+"Total: $500.00 USD, ₹25,000.00 INR"
+
+# Very large amounts
+"Total Amount: $1,234,567.89"
+
+# Small amounts
+"Fee: $0.50"
+```
+
+### OCR-like Text (with errors)
+```
+# Simulated OCR errors
+"Med1cal B1ll
+Tota1 Amount: INR 1,25O.OO
+Pa1d: INR 5OO.OO
+Due: INR 75O.OO"
+```

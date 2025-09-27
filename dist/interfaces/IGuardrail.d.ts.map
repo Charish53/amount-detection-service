@@ -1,0 +1,1 @@
+{"version":3,"file":"IGuardrail.d.ts","sourceRoot":"","sources":["../../src/interfaces/IGuardrail.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,eAAe,EAAE,MAAM,2BAA2B,CAAC;AAE5D;;;;GAIG;AACH,MAAM,WAAW,UAAU;IACvB;;;;;OAKG;IACH,oBAAoB,CAAC,UAAU,EAAE,MAAM,EAAE,MAAM,CAAC,EAAE,MAAM,GAAG,OAAO,CAAC;IAEnE;;;;OAIG;IACH,qBAAqB,CAAC,MAAM,EAAE,MAAM,GAAG,eAAe,CAAC;CAC1D"}

@@ -1,0 +1,155 @@
+{
+  "info": {
+    "name": "Enhanced OCR Amount Detection Service",
+    "description": "Testing collection for improved Tesseract OCR with multiple PSM modes and receipt optimization",
+    "version": "4.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Test Image Processing - Step 1 (Enhanced OCR)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"content\": \"<BASE64_ENCODED_IMAGE_HERE>\",\n  \"type\": \"image\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/step/1/extract",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "step", "1", "extract"]
+        }
+      }
+    },
+    {
+      "name": "Test Complete Image Pipeline (Enhanced)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"content\": \"<BASE64_ENCODED_IMAGE_HERE>\",\n  \"type\": \"image\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/process/image",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "process", "image"]
+        }
+      }
+    },
+    {
+      "name": "Test Enhanced Text Processing (Your DocPulse Receipt)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"content\": \"Docpulse Clinic\\n718 Hansa PlazaAbove MedPls\\nDocPulse Clinic PNagar 6h PhaseBangalore,560078\\n08042108688\\nmanishkverma5@gmail.com\\nwww.docpudse.com\\nName/Contact: Adarsh/09591027967 ID 100007 Age/Sec 1\\nDate 19/09/20160916AM B 10001 DrReferrer: Hatish Kumar\\nBit/Receipts\\nSINo Particulars Charges Quantity Amount\\n1 Conetation-OrHarish Kumar 200 1 200\\n2 Compkete Blood Count 220 1 220\\nFour Hundred and Twenty Onty Total Billed 420\\nPayable 420\\n19r09/20160917AM-Received Rs.420by Cashas Payment \\n due 0\\nAuthorized Signatory\\nManish Kapoor\\nPowered by DocPuse Software -www.docpulse.com\",\n  \"type\": \"text\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/step/4/format",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "step", "4", "format"]
+        }
+      }
+    },
+    {
+      "name": "Test Image OCR Simulation (Poor Quality Text)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"content\": \"D0cpul5e C1inic\\n71B Han5a P1azaAb0ve MedP15\\nT0ta1 Bi11ed 42O\\nPayab1e 42O\\nReceived R5.42Oby Ca5h\\ndue O\",\n  \"type\": \"text\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/step/4/format",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "step", "4", "format"]
+        }
+      }
+    },
+    {
+      "name": "Test Multiple Currency Symbols (Image Simulation)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"content\": \"1nv0ice\\nT0ta1 Am0unt: $25O.OO\\nReceived: €2OO.5O\\nDue Ba1ance: £15O.75\\nPayab1e Am0unt: ₹1,5OO.OO\\n0ut5tanding: R5.42O\\nPending Payment: 1NR 75O\",\n  \"type\": \"text\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/step/4/format",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "step", "4", "format"]
+        }
+      }
+    },
+    {
+      "name": "Test OCR Error Handling (Very Poor Quality)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"content\": \"D*cp|l!e (1!n!c\\n7!8 H@n$@ P1@z@\\nT*t@1 B!11ed 42*\\nP@y@b1e 42*\\nRece!ved R$.42*by C@$h\\ndue *\",\n  \"type\": \"text\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/step/1/extract",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "step", "1", "extract"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ]
+}

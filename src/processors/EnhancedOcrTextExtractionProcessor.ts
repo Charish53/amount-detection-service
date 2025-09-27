@@ -1,36 +1,27 @@
 import { IAmountProcessor } from '../interfaces/IAmountProcessor';
 import { IDocument } from '../interfaces/IDocument';
 import { RawExtractionResult } from '../models/RawExtractionResult';
-import { OcrService } from '../services/OcrService';
-import { LlmService } from '../services/LlmService';
+import { GuardrailResult } from '../models/GuardrailResult';
+import { IOcrEngine } from '../interfaces/IOcrEngine';
+import { ILlmService } from '../services/LlmService';
 
 /**
  * Enhanced OCR text extraction processor that integrates Tesseract OCR and LLM services
  * for improved accuracy and context understanding.
+ * 
+ * Step 1: OCR/Text Extraction
+ * - Extract raw numeric tokens from bills/receipts
+ * - Use LLM to enhance OCR text quality
+ * - Return structured JSON with raw tokens and confidence
  */
 export class EnhancedOcrTextExtractionProcessor implements IAmountProcessor<IDocument, RawExtractionResult> {
-    private ocrService: OcrService;
-    private llmService: LlmService;
+    private ocrEngine: IOcrEngine;
+    private llmService: ILlmService;
     private nextProcessor?: IAmountProcessor<any, any>;
 
-    constructor(ocrService: OcrService, llmService: LlmService) {
-        this.ocrService = ocrService;
+    constructor(ocrEngine: IOcrEngine, llmService: ILlmService) {
+        this.ocrEngine = ocrEngine;
         this.llmService = llmService;
-    }
-
-    /**
-     * Sets the next processor in the chain of responsibility.
-     */
-    setNext(next: IAmountProcessor<any, any>): IAmountProcessor<any, any> {
-        this.nextProcessor = next;
-        return next;
-    }
-
-    /**
-     * Gets the next processor in the chain.
-     */
-    getNext(): IAmountProcessor<any, any> | undefined {
-        return this.nextProcessor;
     }
 
     /**
@@ -38,15 +29,15 @@ export class EnhancedOcrTextExtractionProcessor implements IAmountProcessor<IDoc
      * @param input The document to process
      * @returns Raw extraction result with enhanced text
      */
-    async process(input: IDocument): Promise<RawExtractionResult> {
+    async process(input: IDocument): Promise<RawExtractionResult | GuardrailResult> {
         try {
             // Step 1: Perform OCR on the document
             let rawText: string;
             let confidence: number = 0.8; // Default confidence for text input
 
             if (input.type === 'image' && input.content instanceof Buffer) {
-                rawText = await this.ocrService.performOcr(input.content);
-                confidence = await this.ocrService.getConfidence() / 100; // Convert to 0-1 scale
+                rawText = await this.ocrEngine.performOcr(input.content);
+                confidence = await this.ocrEngine.getConfidence() / 100; // Convert to 0-1 scale
             } else if (typeof input.content === 'string') {
                 rawText = input.content;
                 confidence = 0.9; // Higher confidence for direct text input
@@ -54,115 +45,76 @@ export class EnhancedOcrTextExtractionProcessor implements IAmountProcessor<IDoc
                 throw new Error('Invalid document content type');
             }
 
-            // Step 2: Enhance text using LLM
+            // Step 2: Enhance text using LLM for OCR error correction
             const enhancedText = await this.llmService.enhanceTextExtraction(rawText);
 
             // Step 3: Extract tokens and currency hints
-            const rawTokens = this.extractTokens(enhancedText);
+            const rawTokens = this.extractNumericTokens(enhancedText);
             const currencyHint = this.extractCurrencyHint(enhancedText);
 
-            // Step 4: Validate amounts using LLM
-            const amounts = rawTokens.filter(token => this.isNumericToken(token)).map(token => parseFloat(token.replace(/[₹$€£¥₽₩₪₦₨₫₡₱₴₸₼₾₿,]/g, '')));
-            const validation = await this.llmService.validateAmounts(enhancedText, amounts);
+            // Step 4: Calculate confidence based on enhancement quality
+            const finalConfidence = this.calculateConfidence(rawText, enhancedText, rawTokens, confidence);
 
-            // Adjust confidence based on validation
-            if (!validation.valid) {
-                confidence *= 0.7; // Reduce confidence if validation fails
-            }
+            // Step 5: Determine status
+            const status = this.determineStatus(rawTokens, finalConfidence);
 
-            return {
+            const result: RawExtractionResult = {
                 rawText: enhancedText,
                 rawTokens,
                 currencyHint,
-                confidence: Math.max(0.1, confidence), // Ensure minimum confidence
-                status: rawTokens.length > 0 ? 'ok' : 'no_amounts_found',
-                reason: validation.valid ? undefined : validation.reason
+                confidence: finalConfidence,
+                status,
+                reason: status !== 'ok' ? this.getStatusReason(status) : undefined
             };
+
+            // Check if guardrail should be triggered
+            if (this.shouldTriggerGuardrail(finalConfidence, status)) {
+                return {
+                    status: 'no_amounts_found',
+                    reason: `Low confidence OCR extraction: ${finalConfidence.toFixed(2)}`
+                };
+            }
+
+            // Pass to next processor if available
+            if (this.nextProcessor) {
+                return await this.nextProcessor.process(result);
+            }
+
+            return result;
 
         } catch (error) {
             return {
-                rawText: '',
-                rawTokens: [],
-                currencyHint: 'USD',
-                confidence: 0,
                 status: 'no_amounts_found',
-                reason: error instanceof Error ? error.message : 'Unknown error'
+                reason: `OCR processing failed: ${error instanceof Error ? error.message : 'Unknown error'}`
             };
         }
     }
 
     /**
-     * Extracts tokens from text, focusing on potential monetary amounts
-     * @param text The text to tokenize
-     * @returns Array of tokens
+     * Extracts numeric tokens from the enhanced text using regex patterns.
+     * @param text The enhanced text to extract tokens from.
+     * @returns Array of numeric token strings.
      */
-    private extractTokens(text: string): string[] {
-        // Split by common delimiters and filter for potential amounts
-        const tokens = text
-            .split(/[\s\n\r\t,;:]+/)
-            .filter(token => token.length > 0)
-            .map(token => token.trim());
-
-        // Focus on tokens that might contain monetary amounts
-        const amountTokens = tokens.filter(token => 
-            this.isNumericToken(token) || 
-            this.containsCurrencySymbol(token) ||
-            this.isAmountLike(token)
-        );
-
-        return amountTokens.length > 0 ? amountTokens : tokens;
+    private extractNumericTokens(text: string): string[] {
+        // Pattern to match various numeric formats including currency symbols
+        const numericPattern = /(?:\$|₹|Rs\.?|INR|USD|EUR|GBP)?\s*[\d,]+\.?\d*/gi;
+        const matches = text.match(numericPattern) || [];
+        
+        // Clean up the tokens (remove extra spaces, normalize currency symbols)
+        return matches.map(token => token.trim()).filter(token => token.length > 0);
     }
 
     /**
-     * Checks if a token represents a numeric value
-     * @param token The token to check
-     * @returns True if the token is numeric
-     */
-    private isNumericToken(token: string): boolean {
-        // Remove currency symbols and commas, then check if numeric
-        const cleaned = token.replace(/[₹$€£¥₽₩₪₦₨₫₡₱₴₸₼₾₿,]/g, '');
-        return !isNaN(parseFloat(cleaned)) && isFinite(parseFloat(cleaned));
-    }
-
-    /**
-     * Checks if a token contains currency symbols
-     * @param token The token to check
-     * @returns True if the token contains currency symbols
-     */
-    private containsCurrencySymbol(token: string): boolean {
-        const currencySymbols = /[₹$€£¥₽₩₪₦₨₫₡₱₴₸₼₾₿]/;
-        return currencySymbols.test(token);
-    }
-
-    /**
-     * Checks if a token looks like it might be an amount
-     * @param token The token to check
-     * @returns True if the token looks like an amount
-     */
-    private isAmountLike(token: string): boolean {
-        // Check for patterns like "1,250.00", "Rs. 500", "INR 1000", etc.
-        const amountPatterns = [
-            /^\d{1,3}(,\d{3})*(\.\d{2})?$/, // 1,250.00
-            /^(Rs\.?|INR|USD|EUR|GBP)\s*\d+/, // Rs. 500, INR 1000
-            /^\d+\.\d{2}$/, // 250.00
-            /^\d+$/ // 250
-        ];
-
-        return amountPatterns.some(pattern => pattern.test(token));
-    }
-
-    /**
-     * Extracts currency hint from the text
-     * @param text The text to analyze
-     * @returns Currency code or symbol
+     * Extracts currency hint from the text.
+     * @param text The text to analyze.
+     * @returns Currency hint string.
      */
     private extractCurrencyHint(text: string): string {
         const currencyPatterns = [
-            { pattern: /INR|₹|Rs\.?/i, currency: 'INR' },
-            { pattern: /USD|\$/i, currency: 'USD' },
-            { pattern: /EUR|€/i, currency: 'EUR' },
-            { pattern: /GBP|£/i, currency: 'GBP' },
-            { pattern: /JPY|¥/i, currency: 'JPY' }
+            { pattern: /INR|₹|Rs\.?/gi, currency: 'INR' },
+            { pattern: /USD|\$/gi, currency: 'USD' },
+            { pattern: /EUR|€/gi, currency: 'EUR' },
+            { pattern: /GBP|£/gi, currency: 'GBP' }
         ];
 
         for (const { pattern, currency } of currencyPatterns) {
@@ -171,6 +123,108 @@ export class EnhancedOcrTextExtractionProcessor implements IAmountProcessor<IDoc
             }
         }
 
-        return 'USD'; // Default currency
+        return 'INR'; // Default to INR for Indian context
+    }
+
+    /**
+     * Calculates confidence score based on text quality, enhancement, and token count.
+     * @param originalText The original text.
+     * @param enhancedText The LLM-enhanced text.
+     * @param tokens The extracted tokens.
+     * @param baseConfidence The base confidence from OCR.
+     * @returns Confidence score between 0 and 1.
+     */
+    private calculateConfidence(
+        originalText: string, 
+        enhancedText: string, 
+        tokens: string[], 
+        baseConfidence: number
+    ): number {
+        let confidence = baseConfidence;
+
+        // Increase confidence based on token count
+        if (tokens.length > 0) {
+            confidence += Math.min(tokens.length * 0.1, 0.3);
+        }
+
+        // Increase confidence based on text length (more text = more context)
+        if (enhancedText.length > 50) {
+            confidence += 0.1;
+        }
+
+        // Increase confidence if currency symbols are present
+        if (/[$₹€£]|INR|USD|EUR|GBP/i.test(enhancedText)) {
+            confidence += 0.1;
+        }
+
+        // Adjust confidence based on LLM enhancement quality
+        if (enhancedText !== originalText) {
+            // If LLM made changes, slightly increase confidence (it corrected errors)
+            confidence += 0.05;
+        }
+
+        return Math.min(confidence, 1.0);
+    }
+
+    /**
+     * Determines the status based on tokens and confidence.
+     * @param tokens The extracted tokens.
+     * @param confidence The confidence score.
+     * @returns Status string.
+     */
+    private determineStatus(tokens: string[], confidence: number): 'ok' | 'no_amounts_found' | 'document_too_noisy' {
+        if (tokens.length === 0) {
+            return 'no_amounts_found';
+        }
+        
+        if (confidence < 0.3) {
+            return 'document_too_noisy';
+        }
+        
+        return 'ok';
+    }
+
+    /**
+     * Gets the reason for a non-ok status.
+     * @param status The status.
+     * @returns Reason string.
+     */
+    private getStatusReason(status: string): string {
+        switch (status) {
+            case 'no_amounts_found':
+                return 'No numeric amounts found in the document';
+            case 'document_too_noisy':
+                return 'Document quality too low for reliable extraction';
+            default:
+                return '';
+        }
+    }
+
+    /**
+     * Determines if guardrail should be triggered.
+     * @param confidence The confidence score.
+     * @param status The status.
+     * @returns True if guardrail should be triggered.
+     */
+    private shouldTriggerGuardrail(confidence: number, status: string): boolean {
+        return confidence < 0.2 || status === 'no_amounts_found';
+    }
+
+    /**
+     * Sets the next processor in the chain.
+     * @param next The next processor.
+     * @returns The next processor for chaining.
+     */
+    setNext(next: IAmountProcessor<any, any>): IAmountProcessor<any, any> {
+        this.nextProcessor = next;
+        return next;
+    }
+
+    /**
+     * Gets the next processor in the chain.
+     * @returns The next processor or undefined.
+     */
+    getNext(): IAmountProcessor<any, any> | undefined {
+        return this.nextProcessor;
     }
 }

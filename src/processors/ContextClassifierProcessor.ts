@@ -6,7 +6,17 @@ import { IContextStrategy } from '../interfaces/IContextStrategy';
 
 /**
  * Processor responsible for Step 3: Context classification.
- * Uses strategy pattern to classify normalized amounts based on their context.
+ * Uses surrounding text to label amounts.
+ * 
+ * Expected Output (JSON):
+ * {
+ *   "amounts": [
+ *     {"type":"total_bill","value":1200},
+ *     {"type":"paid","value":1000},
+ *     {"type":"due","value":200}
+ *   ],
+ *   "confidence": 0.80
+ * }
  */
 export class ContextClassifierProcessor implements IAmountProcessor<NormalizationResult, ClassificationResult> {
     private nextProcessor?: IAmountProcessor<any, any>;

@@ -25,7 +25,10 @@ cp .env.example .env
 
 ### Running the Service
 ```bash
-# Start the service
+# Start the complete service with all APIs
+npm run dev
+
+# Or run the demo
 npm run demo
 
 # Service will be available at:
@@ -34,12 +37,29 @@ npm run demo
 # - API Status: http://localhost:3000/api/status
 ```
 
+### Testing the APIs
+```bash
+# Run the comprehensive test script
+./test-api.sh
+
+# Or test manually with curl
+curl -X POST http://localhost:3000/api/process/text \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Medical Bill\nTotal: INR 1200 | Paid: 1000 | Due: 200"}'
+```
+
 ## 📡 API Endpoints
 
-### Complete Pipeline APIs
-- **Process Text**: `POST /api/process/text`
-- **Process Image**: `POST /api/process/image`
-- **Process Batch**: `POST /api/process/batch`
+### Complete Pipeline APIs (All Steps in One Go)
+- **Process Text**: `POST /api/process/text` - Complete pipeline for text documents
+- **Process Image**: `POST /api/process/image` - Complete pipeline for image documents  
+- **Process Batch**: `POST /api/process/batch` - Complete pipeline for multiple documents
+
+### Individual Step APIs (Step by Step)
+- **Step 1 - OCR Text Extraction**: `POST /api/step/1/extract`
+- **Step 2 - Numeric Normalization**: `POST /api/step/2/normalize`
+- **Step 3 - Context Classification**: `POST /api/step/3/classify`
+- **Step 4 - Final Output Formatting**: `POST /api/step/4/format`
 
 ### Service Status
 - **Health Check**: `GET /health`

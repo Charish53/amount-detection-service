@@ -23,7 +23,7 @@ export class FinalOutputFormatter implements IAmountProcessor<ClassificationResu
     /**
      * Processes classified amounts and creates the final structured output.
      * @param input The classification result to process.
-     * @returns A Promise resolving to FinalAmountResult or GuardrailResult.
+     * @returns A Promise resolving to FinalResult or GuardrailResult.
      */
     async process(input: ClassificationResult): Promise<FinalResult | GuardrailResult> {
         try {

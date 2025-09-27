@@ -1,0 +1,32 @@
+{
+  "info": {
+    "name": "Test Fixed Confidence Issues",
+    "description": "Test collection to verify confidence threshold fixes for OCR"
+  },
+  "requests": [
+    {
+      "name": "Test Step 1 - OCR Extraction (Debug)",
+      "method": "POST",
+      "url": "http://localhost:3000/api/step/1/extract",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "content": "Test medical receipt\nTotal Amount: Rs.420\nPaid Amount: Rs.420\nDue Balance: Rs.0\nThank you for visiting",
+        "type": "text"
+      }
+    },
+    {
+      "name": "Test Complete Pipeline - Text",
+      "method": "POST", 
+      "url": "http://localhost:3000/api/process/text",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "content": "Medical Bill\nPatient: John Doe\nTotal Billed: Rs.1250\nInsurance Coverage: Rs.750\nAmount Due: Rs.500\nPaid: Rs.0",
+        "type": "text"
+      }
+    }
+  ]
+}

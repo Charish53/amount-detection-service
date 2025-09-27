@@ -5,7 +5,13 @@ import { GuardrailResult } from '../models/GuardrailResult';
 
 /**
  * Processor responsible for Step 2: Numeric normalization.
- * Converts raw numeric tokens into normalized numbers.
+ * Fixes OCR digit errors and maps to numbers.
+ * 
+ * Expected Output (JSON):
+ * {
+ *   "normalized_amounts": [1200,1000,200],
+ *   "normalization_confidence": 0.82
+ * }
  */
 export class NumericNormalizerProcessor implements IAmountProcessor<RawExtractionResult, NormalizationResult> {
     private nextProcessor?: IAmountProcessor<any, any>;

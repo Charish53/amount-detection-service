@@ -1,0 +1,427 @@
+{
+  "info": {
+    "name": "Amount Detection Service - Complete Testing Collection",
+    "description": "Complete Postman collection for testing the amount detection service with real OCR data and unified workflow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "4.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "description": "Base URL for local development"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔍 Service Health & Status",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "Service Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🚀 UNIFIED WORKFLOW - Same Input for All Steps",
+      "description": "Test all 4 individual steps with the SAME input (real OCR text)",
+      "item": [
+        {
+          "name": "Step 1: OCR Text Extraction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Docpulse Clinic\\n718 Hansa PlazaAbove MedPls\\nDocPulse Clinic PNagar 6h PhaseBangalore,560078\\n08042108688\\nmanishkverma5@gmail.com\\nwww.docpudse.com\\nName/Contact: Adarsh/09591027967 ID 100007 Age/Sec 1\\nDate 19/09/20160916AM B 10001 DrReferrer: Hatish Kumar\\nBit/Receipts\\nSINo Particulars Charges Quantity Amount\\n1 Conetation-OrHarish Kumar 200 1 200\\n2 Compkete Blood Count 220 1 220\\nFour Hundred and Twenty Onty Total Billed 420\\nPayable 420\\n19r09/20160917AM-Received Rs.420by Cashas Payment\\nAuthorized Signatory\\nManish Kapoor\\nPowered by DocPuse Software -www.docpulse.com\",\n  \"type\": \"text\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/step/1/extract",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "step", "1", "extract"]
+            }
+          }
+        },
+        {
+          "name": "Step 2: Numeric Normalization (SAME INPUT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Docpulse Clinic\\n718 Hansa PlazaAbove MedPls\\nDocPulse Clinic PNagar 6h PhaseBangalore,560078\\n08042108688\\nmanishkverma5@gmail.com\\nwww.docpudse.com\\nName/Contact: Adarsh/09591027967 ID 100007 Age/Sec 1\\nDate 19/09/20160916AM B 10001 DrReferrer: Hatish Kumar\\nBit/Receipts\\nSINo Particulars Charges Quantity Amount\\n1 Conetation-OrHarish Kumar 200 1 200\\n2 Compkete Blood Count 220 1 220\\nFour Hundred and Twenty Onty Total Billed 420\\nPayable 420\\n19r09/20160917AM-Received Rs.420by Cashas Payment\\nAuthorized Signatory\\nManish Kapoor\\nPowered by DocPuse Software -www.docpulse.com\",\n  \"type\": \"text\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/step/2/normalize",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "step", "2", "normalize"]
+            }
+          }
+        },
+        {
+          "name": "Step 3: Context Classification (SAME INPUT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Docpulse Clinic\\n718 Hansa PlazaAbove MedPls\\nDocPulse Clinic PNagar 6h PhaseBangalore,560078\\n08042108688\\nmanishkverma5@gmail.com\\nwww.docpudse.com\\nName/Contact: Adarsh/09591027967 ID 100007 Age/Sec 1\\nDate 19/09/20160916AM B 10001 DrReferrer: Hatish Kumar\\nBit/Receipts\\nSINo Particulars Charges Quantity Amount\\n1 Conetation-OrHarish Kumar 200 1 200\\n2 Compkete Blood Count 220 1 220\\nFour Hundred and Twenty Onty Total Billed 420\\nPayable 420\\n19r09/20160917AM-Received Rs.420by Cashas Payment\\nAuthorized Signatory\\nManish Kapoor\\nPowered by DocPuse Software -www.docpulse.com\",\n  \"type\": \"text\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/step/3/classify",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "step", "3", "classify"]
+            }
+          }
+        },
+        {
+          "name": "Step 4: Final Output Formatting (SAME INPUT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Docpulse Clinic\\n718 Hansa PlazaAbove MedPls\\nDocPulse Clinic PNagar 6h PhaseBangalore,560078\\n08042108688\\nmanishkverma5@gmail.com\\nwww.docpudse.com\\nName/Contact: Adarsh/09591027967 ID 100007 Age/Sec 1\\nDate 19/09/20160916AM B 10001 DrReferrer: Hatish Kumar\\nBit/Receipts\\nSINo Particulars Charges Quantity Amount\\n1 Conetation-OrHarish Kumar 200 1 200\\n2 Compkete Blood Count 220 1 220\\nFour Hundred and Twenty Onty Total Billed 420\\nPayable 420\\n19r09/20160917AM-Received Rs.420by Cashas Payment\\nAuthorized Signatory\\nManish Kapoor\\nPowered by DocPuse Software -www.docpulse.com\",\n  \"type\": \"text\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/step/4/format",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "step", "4", "format"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📄 Complete Pipeline APIs",
+      "description": "Test complete pipeline (all steps in one go)",
+      "item": [
+        {
+          "name": "Complete Pipeline - Real OCR Text",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Docpulse Clinic\\n718 Hansa PlazaAbove MedPls\\nDocPulse Clinic PNagar 6h PhaseBangalore,560078\\n08042108688\\nmanishkverma5@gmail.com\\nwww.docpudse.com\\nName/Contact: Adarsh/09591027967 ID 100007 Age/Sec 1\\nDate 19/09/20160916AM B 10001 DrReferrer: Hatish Kumar\\nBit/Receipts\\nSINo Particulars Charges Quantity Amount\\n1 Conetation-OrHarish Kumar 200 1 200\\n2 Compkete Blood Count 220 1 220\\nFour Hundred and Twenty Onty Total Billed 420\\nPayable 420\\n19r09/20160917AM-Received Rs.420by Cashas Payment\\nAuthorized Signatory\\nManish Kapoor\\nPowered by DocPuse Software -www.docpulse.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/process/text",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "process", "text"]
+            }
+          }
+        },
+        {
+          "name": "Complete Pipeline - Simple Medical Bill",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Medical Bill\\nPatient: John Doe\\nTotal Amount: INR 1,250.00\\nPaid: INR 500.00\\nDue: INR 750.00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/process/text",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "process", "text"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔧 Legacy Step-by-Step Workflow",
+      "description": "Traditional workflow using intermediate data (backward compatibility)",
+      "item": [
+        {
+          "name": "Step 2 Legacy - With Raw Tokens",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rawText\": \"Medical Bill\\nPatient: John Doe\\nTotal Amount: INR 1,250.00\\nPaid: INR 500.00\\nDue: INR 750.00\",\n  \"rawTokens\": [\"INR 1,250.00\", \"INR 500.00\", \"INR 750.00\"],\n  \"currencyHint\": \"INR\",\n  \"confidence\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/step/2/normalize",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "step", "2", "normalize"]
+            }
+          }
+        },
+        {
+          "name": "Step 3 Legacy - With Normalized Amounts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"normalizedAmounts\": [1250, 500, 750],\n  \"normalizationConfidence\": 1,\n  \"rawText\": \"Medical Bill\\nPatient: John Doe\\nTotal Amount: INR 1,250.00\\nPaid: INR 500.00\\nDue: INR 750.00\",\n  \"rawTokens\": [\"INR 1,250.00\", \"INR 500.00\", \"INR 750.00\"],\n  \"currencyHint\": \"INR\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/step/3/classify",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "step", "3", "classify"]
+            }
+          }
+        },
+        {
+          "name": "Step 4 Legacy - With Classified Amounts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amounts\": [\n    {\"type\": \"total_bill\", \"value\": 1250},\n    {\"type\": \"paid\", \"value\": 500},\n    {\"type\": \"due\", \"value\": 750}\n  ],\n  \"confidence\": 1,\n  \"rawText\": \"Medical Bill\\nPatient: John Doe\\nTotal Amount: INR 1,250.00\\nPaid: INR 500.00\\nDue: INR 750.00\",\n  \"rawTokens\": [\"INR 1,250.00\", \"INR 500.00\", \"INR 750.00\"],\n  \"currencyHint\": \"INR\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/step/4/format",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "step", "4", "format"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🧪 Test Cases & Error Handling",
+      "description": "Various test cases including error scenarios",
+      "item": [
+        {
+          "name": "Error Test - Empty Content (Step 1)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/step/1/extract",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "step", "1", "extract"]
+            }
+          }
+        },
+        {
+          "name": "Error Test - Missing Fields (Step 2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rawText\": \"test\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/step/2/normalize",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "step", "2", "normalize"]
+            }
+          }
+        },
+        {
+          "name": "OCR Error Test - Corrupted Text",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Medical Bill\\nTotal Amount: INR 1,2OO\\nPaid: INR 1,OOO\\nDue: INR 2OO\",\n  \"type\": \"text\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/step/1/extract",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "step", "1", "extract"]
+            }
+          }
+        },
+        {
+          "name": "No Amounts Test",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"This is a document with no monetary amounts or currency symbols.\",\n  \"type\": \"text\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/step/1/extract",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "step", "1", "extract"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📝 Additional Test Examples",
+      "description": "More test examples with different document types",
+      "item": [
+        {
+          "name": "Prescription Example",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Prescription\\nPatient: Jane Smith\\nDoctor: Dr. Johnson\\n\\nMedications:\\n- Medicine A: ₹800.00\\n- Medicine B: ₹600.00\\n- Medicine C: ₹450.00\\n\\nTotal Cost: ₹1,850.00\\nInsurance: ₹500.00\\nCopay: ₹1,350.00\",\n  \"type\": \"text\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/step/1/extract",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "step", "1", "extract"]
+            }
+          }
+        },
+        {
+          "name": "Insurance Claim Example",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Insurance Claim Form\\nClaim Number: CLM-2024-001\\nPatient: Robert Wilson\\nProvider: City Hospital\\n\\nBilled Amount: $2,500.00\\nAllowed Amount: $2,000.00\\nDeductible: $200.00\\nCoinsurance: $360.00\\nPatient Responsibility: $560.00\\nInsurance Payment: $1,440.00\",\n  \"type\": \"text\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/step/1/extract",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "step", "1", "extract"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Auto-generate timestamp for requests",
+          "pm.globals.set('timestamp', new Date().toISOString());"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Basic response validation",
+          "pm.test('Status code is 200', function () {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "",
+          "pm.test('Response has success or step field', function () {",
+          "    const jsonData = pm.response.json();",
+          "    pm.expect(jsonData).to.satisfy(function(data) {",
+          "        return data.hasOwnProperty('success') || data.hasOwnProperty('step') || data.hasOwnProperty('status');",
+          "    });",
+          "});",
+          "",
+          "pm.test('Response time is less than 10000ms', function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(10000);",
+          "});"
+        ]
+      }
+    }
+  ]
+}
+

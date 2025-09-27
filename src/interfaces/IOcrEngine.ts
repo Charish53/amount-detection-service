@@ -11,4 +11,10 @@ export interface IOcrEngine {
      * @throws Error if OCR processing fails.
      */
     performOcr(input: Buffer | string): Promise<string>;
+
+    /**
+     * Gets OCR confidence score for the last processed image.
+     * @returns Promise resolving to confidence score (0-100)
+     */
+    getConfidence(): Promise<number>;
 }
